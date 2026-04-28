@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mis archivos - FileUpload</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f4f2ef; color: #111; line-height: 1.5; font-family: 'Figtree', Arial, sans-serif; min-height: 100vh; }
+
+/* ── Navbar ── */
+.navbar {
+  background: rgba(244,242,239,0.85); backdrop-filter: blur(10px);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 40px; position: sticky; top: 0; z-index: 1000;
+  border-bottom: 1px solid #e5e3df;
+}
+.logo { display: flex; align-items: center; }
+.logo img { height: 40px; width: auto; display: block; }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  color: #555; padding: 6px 12px; text-decoration: none;
+  font-size: 14px; border-radius: 6px; transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { background: #ebe9e5; color: #111; }
+.nav-links a.active { color: #ff6a00; font-weight: 600; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.btn-login {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid #d6d3cf;
+  background: transparent; color: #333; font-size: 14px; font-family: inherit;
+  font-weight: 500; cursor: pointer; transition: background 0.15s;
+}
+.btn-login:hover { background: #ebe9e5; }
+.btn-register {
+  padding: 8px 16px; border-radius: 8px; border: none;
+  background: #ff6a00; color: #fff; font-size: 14px; font-family: inherit;
+  font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(255,106,0,0.25);
+  transition: transform 0.15s;
+}
+.btn-register:hover { transform: translateY(-1px); }
+.user-pill {
+  display: none; align-items: center; gap: 8px;
+  background: #fff; border: 1px solid #ebe9e5;
+  border-radius: 99px; padding: 6px 14px 6px 10px; font-size: 14px; color: #333;
+}
+.user-avatar {
+  width: 26px; height: 26px; border-radius: 50%; background: #ff6a00; color: #fff;
+  display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+}
+.btn-logout {
+  background: none; border: none; color: #aaa; font-size: 13px;
+  cursor: pointer; padding: 0 0 0 8px; font-family: inherit; transition: color 0.15s;
+}
+.btn-logout:hover { color: #333; }
+
+/* ── Página ── */
+.page { max-width: 860px; margin: 0 auto; padding: 48px 24px 80px; }
+
+.page-header {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  margin-bottom: 32px;
+}
+.page-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; }
+.page-header p { font-size: 14px; color: #aaa; margin-top: 4px; }
+
+.btn-upload {
+  padding: 10px 18px; border-radius: 9px; border: none;
+  background: #ff6a00; color: #fff; font-size: 14px; font-family: inherit;
+  font-weight: 600; cursor: pointer; white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(255,106,0,0.28); transition: transform 0.15s;
+}
+.btn-upload:hover { transform: translateY(-1px); }
+
+/* ── Barra de uso ── */
+.storage-bar {
+  background: #fff; border: 1px solid #ebe9e5; border-radius: 14px;
+  padding: 18px 22px; margin-bottom: 24px;
+  display: flex; align-items: center; gap: 20px;
+}
+.storage-info { flex: 1; }
+.storage-label { font-size: 13px; color: #888; margin-bottom: 8px; display: flex; justify-content: space-between; }
+.storage-label strong { color: #111; }
+.storage-bg { background: #f0ede9; border-radius: 99px; height: 6px; overflow: hidden; }
+.storage-fill { height: 100%; background: #ff6a00; border-radius: 99px; transition: width 0.6s ease; }
+.storage-fill.warning { background: #f59e0b; }
+.storage-fill.danger  { background: #ef4444; }
+.storage-plan {
+  background: #fff0e6; color: #ff6a00; font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 99px; border: 1px solid #ffd4b3; white-space: nowrap;
+}
+
+/* ── Filtros y búsqueda ── */
+.toolbar {
+  display: flex; gap: 10px; margin-bottom: 16px; align-items: center;
+}
+.search-wrap { position: relative; flex: 1; }
+.search-wrap input {
+  width: 100%; padding: 10px 14px 10px 38px; border-radius: 9px;
+  border: 1px solid #d6d3cf; font-size: 14px; font-family: inherit;
+  background: #fff; outline: none; transition: border-color 0.15s;
+}
+.search-wrap input:focus { border-color: #ff6a00; }
+.search-icon {
+  position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+  font-size: 15px; pointer-events: none;
+}
+.filter-btn {
+  padding: 10px 14px; border-radius: 9px; border: 1px solid #d6d3cf;
+  background: #fff; font-size: 13px; font-family: inherit; font-weight: 500;
+  color: #555; cursor: pointer; transition: background 0.15s, border-color 0.15s;
+  white-space: nowrap;
+}
+.filter-btn:hover { background: #ebe9e5; }
+.filter-btn.active { background: #111; color: #fff; border-color: #111; }
+
+/* ── Lista de archivos ── */
+.files-box {
+  background: #fff; border-radius: 16px; border: 1px solid #ebe9e5; overflow: hidden;
+}
+.files-list-header {
+  display: grid; grid-template-columns: 1fr 100px 120px 80px;
+  padding: 12px 20px; border-bottom: 1px solid #f0ede9;
+  font-size: 12px; font-weight: 600; color: #bbb; text-transform: uppercase; letter-spacing: 0.5px;
+}
+
+.file-row {
+  display: grid; grid-template-columns: 1fr 100px 120px 80px;
+  align-items: center; padding: 14px 20px;
+  border-bottom: 1px solid #f7f6f4; transition: background 0.15s;
+}
+.file-row:last-child { border-bottom: none; }
+.file-row:hover { background: #faf9f7; }
+.file-row:hover .file-actions { opacity: 1; }
+
+.file-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.file-ext {
+  width: 36px; height: 36px; border-radius: 8px; background: #f0ede9; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 10px; font-weight: 700; color: #888; letter-spacing: 0.3px;
+}
+.file-ext.zip { background: #fff0e6; color: #ff6a00; }
+.file-ext.pdf { background: #ffe6e6; color: #c0392b; }
+.file-ext.doc { background: #e6f0ff; color: #2563eb; }
+.file-ext.mp4 { background: #f0e6ff; color: #7c3aed; }
+.file-ext.mp3 { background: #e6fff0; color: #059669; }
+.file-ext.img { background: #fef9e6; color: #d97706; }
+
+.file-name-wrap { min-width: 0; }
+.file-name { font-size: 14px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.file-date { font-size: 12px; color: #bbb; margin-top: 2px; }
+
+.file-size  { font-size: 13px; color: #999; }
+.file-downloads { font-size: 13px; color: #999; }
+
+.file-actions {
+  display: flex; gap: 6px; justify-content: flex-end;
+  opacity: 0; transition: opacity 0.15s;
+}
+.action-btn {
+  width: 30px; height: 30px; border-radius: 7px; border: none;
+  background: #f4f2ef; color: #666; font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: background 0.15s, color 0.15s; position: relative;
+}
+.action-btn:hover { background: #ebe9e5; color: #111; }
+.action-btn.delete:hover { background: #ffe6e6; color: #c0392b; }
+.action-btn .tooltip {
+  position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+  background: #111; color: #fff; font-size: 11px; padding: 4px 8px; border-radius: 5px;
+  white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 0.15s;
+}
+.action-btn:hover .tooltip { opacity: 1; }
+
+/* ── Estados vacío / cargando ── */
+.files-empty {
+  padding: 60px 20px; text-align: center;
+}
+.files-empty .empty-icon { font-size: 40px; margin-bottom: 14px; }
+.files-empty h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
+.files-empty p { font-size: 14px; color: #aaa; }
+
+/* ── Toast copia ── */
+.copy-toast {
+  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #111; color: #fff; font-size: 14px; padding: 12px 20px; border-radius: 10px;
+  opacity: 0; transition: opacity 0.2s, transform 0.2s; pointer-events: none; z-index: 9999;
+}
+.copy-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Modal confirm borrar ── */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(4px);
+  z-index: 9999; align-items: center; justify-content: center;
+}
+.modal-overlay.open { display: flex; }
+.modal {
+  background: #fff; border-radius: 20px; padding: 32px 28px;
+  width: 100%; max-width: 380px; position: relative;
+  box-shadow: 0 24px 60px rgba(0,0,0,0.15); animation: slideUp 0.2s ease;
+}
+@keyframes slideUp { from { transform: translateY(16px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.modal h3 { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.modal p  { font-size: 14px; color: #888; margin-bottom: 24px; }
+.modal-file { font-weight: 600; color: #111; word-break: break-all; }
+.modal-btns { display: flex; gap: 10px; }
+.btn-cancel {
+  flex: 1; padding: 12px; border-radius: 9px; border: 1px solid #d6d3cf;
+  background: transparent; font-size: 14px; font-family: inherit;
+  font-weight: 500; cursor: pointer; transition: background 0.15s;
+}
+.btn-cancel:hover { background: #f4f2ef; }
+.btn-delete-confirm {
+  flex: 1; padding: 12px; border-radius: 9px; border: none;
+  background: #ef4444; color: #fff; font-size: 14px; font-family: inherit;
+  font-weight: 600; cursor: pointer; transition: opacity 0.15s;
+}
+.btn-delete-confirm:hover { opacity: 0.88; }
+
+/* ── Login gate ── */
+.login-gate {
+  display: none; text-align: center; padding: 80px 20px;
+}
+.login-gate h2 { font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+.login-gate p { font-size: 15px; color: #888; margin-bottom: 24px; }
+.btn-gate {
+  padding: 13px 28px; border-radius: 9px; border: none;
+  background: #ff6a00; color: #fff; font-size: 15px; font-family: inherit;
+  font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(255,106,0,0.28);
+  transition: transform 0.15s;
+}
+.btn-gate:hover { transform: translateY(-1px); }
+
+/* ── Auth modal ── */
+.auth-modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.35); backdrop-filter: blur(4px);
+  z-index: 9999; align-items: center; justify-content: center;
+}
+.auth-modal-overlay.open { display: flex; }
+.modal-tabs { display: flex; margin-bottom: 24px; border-bottom: 1px solid #f0ede9; }
+.modal-tab {
+  flex: 1; padding: 10px; text-align: center; font-size: 14px; font-weight: 600;
+  color: #aaa; border: none; background: none; cursor: pointer;
+  border-bottom: 2px solid transparent; margin-bottom: -1px;
+  transition: color 0.15s, border-color 0.15s; font-family: inherit;
+}
+.modal-tab.active { color: #ff6a00; border-bottom-color: #ff6a00; }
+.form-group { margin-bottom: 16px; }
+.form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #444; }
+.form-group input {
+  width: 100%; padding: 11px 14px; border-radius: 9px;
+  border: 1px solid #d6d3cf; font-size: 14px; font-family: inherit;
+  outline: none; transition: border-color 0.15s; background: #faf9f7;
+}
+.form-group input:focus { border-color: #ff6a00; background: #fff; }
+.modal-error {
+  background: #fff0ee; border: 1px solid #ffd4cc; border-radius: 8px;
+  padding: 10px 14px; font-size: 13px; color: #c0392b; margin-bottom: 16px; display: none;
+}
+.btn-submit {
+  width: 100%; padding: 13px; border-radius: 10px; border: none;
+  background: #ff6a00; color: #fff; font-size: 15px; font-family: inherit;
+  font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(255,106,0,0.28);
+  transition: transform 0.15s, opacity 0.15s;
+}
+.btn-submit:hover { transform: translateY(-1px); }
+.btn-submit:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+.modal-close {
+  position: absolute; top: 16px; right: 20px; background: none; border: none;
+  font-size: 20px; cursor: pointer; color: #aaa;
+}
+.modal-close:hover { color: #333; }
+
+.footer { background: #111; color: #888; text-align: center; padding: 20px; font-size: 13px; }
+.footer span { color: #ff6a00; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo"><img src="logo2.png" alt="logo"></div>
+  <div class="nav-links">
+    <a href="index.html">Inicio</a>
+    <a href="index.html">Subir</a>
+    <a href="files.html" class="active">Mis archivos</a>
+    <a href="pricing.html">Precios</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-login"    id="btnLogin"    onclick="openAuthModal('login')">Iniciar sesión</button>
+    <button class="btn-register" id="btnRegister" onclick="openAuthModal('register')">Registrarse</button>
+    <div class="user-pill" id="userPill">
+      <div class="user-avatar" id="userAvatar">?</div>
+      <span id="userEmail">usuario</span>
+      <button class="btn-logout" onclick="logout()">Salir</button>
+    </div>
+  </div>
+</div>
+
+<div class="page" id="mainPage" style="display:none">
+  <div class="page-header">
+    <div>
+      <h1>Mis archivos</h1>
+      <p id="fileCount">Cargando...</p>
+    </div>
+    <button class="btn-upload" onclick="window.location.href='index.html'">+ Subir archivo</button>
+  </div>
+
+  <!-- Barra de almacenamiento -->
+  <div class="storage-bar">
+    <div class="storage-info">
+      <div class="storage-label">
+        <span>Almacenamiento usado</span>
+        <strong id="storageText">0 MB de 2 GB</strong>
+      </div>
+      <div class="storage-bg">
+        <div class="storage-fill" id="storageFill" style="width:0%"></div>
+      </div>
+    </div>
+    <div class="storage-plan" id="planBadge">Plan Free</div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Buscar archivos..." oninput="filterFiles()">
+    </div>
+    <button class="filter-btn active" onclick="setFilter('all', this)">Todos</button>
+    <button class="filter-btn" onclick="setFilter('doc', this)">Docs</button>
+    <button class="filter-btn" onclick="setFilter('img', this)">Imágenes</button>
+    <button class="filter-btn" onclick="setFilter('zip', this)">ZIP</button>
+  </div>
+
+  <!-- Lista -->
+  <div class="files-box">
+    <div class="files-list-header">
+      <span>Nombre</span>
+      <span>Tamaño</span>
+      <span>Subido</span>
+      <span></span>
+    </div>
+    <div id="fileList">
+      <div class="files-empty">
+        <div class="empty-icon">⏳</div>
+        <h3>Cargando archivos...</h3>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Login gate (si no estás logueado) -->
+<div class="login-gate" id="loginGate">
+  <div style="font-size:48px; margin-bottom:16px">🔒</div>
+  <h2>Inicia sesión para ver tus archivos</h2>
+  <p>Tus archivos están protegidos. Necesitas una cuenta para acceder.</p>
+  <button class="btn-gate" onclick="openAuthModal('login')">Iniciar sesión</button>
+</div>
+
+<div class="footer">
+  © <span id="year"></span> <span>FileUpload</span> · Todos los derechos reservados
+</div>
+
+<!-- Toast copia -->
+<div class="copy-toast" id="copyToast">✅ Link copiado al portapapeles</div>
+
+<!-- Modal confirmar borrado -->
+<div class="modal-overlay" id="deleteModal">
+  <div class="modal">
+    <h3>¿Borrar archivo?</h3>
+    <p>Vas a eliminar <span class="modal-file" id="deleteFileName"></span>. Esta acción no se puede deshacer.</p>
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeDeleteModal()">Cancelar</button>
+      <button class="btn-delete-confirm" onclick="confirmDelete()">Sí, borrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal auth -->
+<div class="auth-modal-overlay" id="authModal" onclick="closeAuthOnBg(event)">
+  <div class="modal" style="position:relative">
+    <button class="modal-close" onclick="closeAuthModal()">✕</button>
+    <div class="modal-tabs">
+      <button class="modal-tab active" id="tabLogin"    onclick="switchTab('login')">Iniciar sesión</button>
+      <button class="modal-tab"        id="tabRegister" onclick="switchTab('register')">Registrarse</button>
+    </div>
+    <div class="modal-error" id="modalError"></div>
+    <div class="form-group">
+      <label>Email</label>
+      <input type="email" id="inputEmail" placeholder="tu@email.com" onkeydown="if(event.key==='Enter') submitAuth()">
+    </div>
+    <div class="form-group">
+      <label>Contraseña</label>
+      <input type="password" id="inputPassword" placeholder="Mínimo 6 caracteres" onkeydown="if(event.key==='Enter') submitAuth()">
+    </div>
+    <button class="btn-submit" id="btnSubmit" onclick="submitAuth()">Iniciar sesión</button>
+  </div>
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+// ── Datos ─────────────────────────────────────────────────────────────────────
+let allFiles    = [];
+let currentFilter = 'all';
+let fileToDelete  = null;
+
+const extColors = { zip:'zip', rar:'zip', pdf:'pdf', doc:'doc', docx:'doc', mp4:'mp4', mov:'mp4', mp3:'mp3', wav:'mp3', jpg:'img', jpeg:'img', png:'img', gif:'img', webp:'img' };
+const extGroups = { doc:['pdf','doc','docx'], img:['jpg','jpeg','png','gif','webp','mp4','mov','mp3','wav'], zip:['zip','rar'] };
+
+function getExt(name)      { return name.split('.').pop().toLowerCase(); }
+function getExtClass(name) { return extColors[getExt(name)] || ''; }
+
+// ── Auth ──────────────────────────────────────────────────────────────────────
+let currentTab = 'login';
+
+async function checkAuth() {
+  try {
+    const res  = await fetch('/auth/me');
+    const data = await res.json();
+    if (data.loggedIn) { setLoggedIn(data.email, data.plan); loadFiles(); }
+    else showLoginGate();
+  } catch { showLoginGate(); }
+}
+
+function setLoggedIn(email, plan) {
+  document.getElementById('btnLogin').style.display    = 'none';
+  document.getElementById('btnRegister').style.display = 'none';
+  document.getElementById('userPill').style.display    = 'flex';
+  document.getElementById('userEmail').textContent     = email;
+  document.getElementById('userAvatar').textContent    = email[0].toUpperCase();
+  document.getElementById('planBadge').textContent     = plan === 'premium' ? '⚡ Premium' : 'Plan Free';
+  document.getElementById('mainPage').style.display    = 'block';
+  document.getElementById('loginGate').style.display   = 'none';
+}
+
+function showLoginGate() {
+  document.getElementById('btnLogin').style.display    = '';
+  document.getElementById('btnRegister').style.display = '';
+  document.getElementById('userPill').style.display    = 'none';
+  document.getElementById('mainPage').style.display    = 'none';
+  document.getElementById('loginGate').style.display   = 'block';
+}
+
+async function logout() {
+  await fetch('/auth/logout', { method: 'POST' });
+  showLoginGate();
+}
+
+// Auth modal
+function openAuthModal(tab) {
+  switchTab(tab);
+  document.getElementById('authModal').classList.add('open');
+  setTimeout(() => document.getElementById('inputEmail').focus(), 100);
+}
+function closeAuthModal() {
+  document.getElementById('authModal').classList.remove('open');
+  document.getElementById('modalError').style.display = 'none';
+  document.getElementById('inputEmail').value = '';
+  document.getElementById('inputPassword').value = '';
+}
+function closeAuthOnBg(e) { if (e.target === document.getElementById('authModal')) closeAuthModal(); }
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabLogin').classList.toggle('active',    tab === 'login');
+  document.getElementById('tabRegister').classList.toggle('active', tab === 'register');
+  document.getElementById('btnSubmit').textContent = tab === 'login' ? 'Iniciar sesión' : 'Crear cuenta';
+  document.getElementById('modalError').style.display = 'none';
+}
+async function submitAuth() {
+  const email    = document.getElementById('inputEmail').value.trim();
+  const password = document.getElementById('inputPassword').value;
+  const btn      = document.getElementById('btnSubmit');
+  const errEl    = document.getElementById('modalError');
+  if (!email || !password) { errEl.textContent = 'Rellena todos los campos'; errEl.style.display = 'block'; return; }
+  btn.disabled = true; btn.textContent = 'Un momento...'; errEl.style.display = 'none';
+  try {
+    const res  = await fetch(currentTab === 'login' ? '/auth/login' : '/auth/register', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const data = await res.json();
+    if (data.success) { setLoggedIn(data.email, data.plan || 'free'); closeAuthModal(); loadFiles(); }
+    else { errEl.textContent = data.error || 'Algo salió mal'; errEl.style.display = 'block'; }
+  } catch { errEl.textContent = 'No se pudo conectar con el servidor'; errEl.style.display = 'block'; }
+  finally { btn.disabled = false; btn.textContent = currentTab === 'login' ? 'Iniciar sesión' : 'Crear cuenta'; }
+}
+
+// ── Archivos ──────────────────────────────────────────────────────────────────
+async function loadFiles() {
+  try {
+    const res  = await fetch('/api/files');
+    const data = await res.json();
+    allFiles = data.files || [];
+    updateStorageBar();
+    renderFiles();
+  } catch {
+    document.getElementById('fileList').innerHTML = `
+      <div class="files-empty">
+        <div class="empty-icon">❌</div>
+        <h3>Error al cargar archivos</h3>
+        <p>No se pudo conectar con el servidor</p>
+      </div>`;
+  }
+}
+
+async function updateStorageBar() {
+  try {
+    const res  = await fetch('/api/storage');
+    const data = await res.json();
+
+    const fill = document.getElementById('storageFill');
+    fill.style.width = data.pct + '%';
+    fill.className = 'storage-fill' + (data.pct > 90 ? ' danger' : data.pct > 70 ? ' warning' : '');
+    document.getElementById('storageText').textContent = `${data.usedText} de ${data.limitText}`;
+    document.getElementById('planBadge').textContent   = data.plan === 'premium' ? '⚡ Premium' : 'Plan Free';
+
+    // Si está al 90%+ muestra aviso de upgrade
+    if (data.pct >= 90 && data.plan === 'free') {
+      let warn = document.getElementById('storageWarn');
+      if (!warn) {
+        warn = document.createElement('div');
+        warn.id = 'storageWarn';
+        warn.style.cssText = 'margin-top:10px; background:#fff7ed; border:1px solid #fed7aa; border-radius:9px; padding:10px 16px; font-size:13px; color:#c2410c; display:flex; justify-content:space-between; align-items:center;';
+        document.querySelector('.storage-bar').after(warn);
+      }
+      warn.innerHTML = `⚠️ Estás al ${data.pct}% de tu almacenamiento. <a href="pricing.html" style="color:#ff6a00;font-weight:600">Pásate a Premium →</a>`;
+    }
+  } catch (e) {
+    console.error('Error cargando storage:', e);
+  }
+}
+
+function renderFiles() {
+  const query  = document.getElementById('searchInput').value.toLowerCase();
+  const list   = document.getElementById('fileList');
+
+  let filtered = allFiles.filter(f => {
+    const matchSearch = f.name.toLowerCase().includes(query);
+    if (!matchSearch) return false;
+    if (currentFilter === 'all') return true;
+    const ext = getExt(f.name);
+    return (extGroups[currentFilter] || []).includes(ext);
+  });
+
+  document.getElementById('fileCount').textContent =
+    filtered.length === 1 ? '1 archivo' : `${filtered.length} archivos`;
+
+  if (filtered.length === 0) {
+    list.innerHTML = `
+      <div class="files-empty">
+        <div class="empty-icon">${allFiles.length === 0 ? '📂' : '🔍'}</div>
+        <h3>${allFiles.length === 0 ? 'Aún no has subido ningún archivo' : 'Sin resultados'}</h3>
+        <p>${allFiles.length === 0 ? 'Sube tu primer archivo desde la página de inicio' : 'Prueba con otro término de búsqueda'}</p>
+      </div>`;
+    return;
+  }
+
+  list.innerHTML = filtered.map(f => {
+    const ext      = getExt(f.name).toUpperCase().slice(0, 4);
+    const extClass = getExtClass(f.name);
+    const dlUrl    = `/download.html?file=${encodeURIComponent(f.name)}&size=${encodeURIComponent(f.size)}&date=${encodeURIComponent(f.date || '')}`;
+    const fullUrl  = window.location.origin + dlUrl;
+    return `
+      <div class="file-row" data-name="${f.name}">
+        <div class="file-left">
+          <div class="file-ext ${extClass}">${ext}</div>
+          <div class="file-name-wrap">
+            <div class="file-name">${f.name}</div>
+            <div class="file-date">${f.date || '—'}</div>
+          </div>
+        </div>
+        <div class="file-size">${f.size}</div>
+        <div class="file-downloads">—</div>
+        <div class="file-actions">
+          <button class="action-btn" onclick="copyLink('${fullUrl}')" title="Copiar link">
+            🔗<span class="tooltip">Copiar link</span>
+          </button>
+          <a class="action-btn" href="${dlUrl}" title="Ir a descarga">
+            ⬇<span class="tooltip">Descargar</span>
+          </a>
+          <button class="action-btn delete" onclick="openDeleteModal('${f.name}')" title="Borrar">
+            🗑<span class="tooltip">Borrar</span>
+          </button>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function filterFiles() { renderFiles(); }
+
+function setFilter(filter, btn) {
+  currentFilter = filter;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderFiles();
+}
+
+// ── Copiar link ───────────────────────────────────────────────────────────────
+function copyLink(url) {
+  navigator.clipboard.writeText(url).then(() => {
+    const toast = document.getElementById('copyToast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
+  });
+}
+
+// ── Borrar archivo ────────────────────────────────────────────────────────────
+function openDeleteModal(name) {
+  fileToDelete = name;
+  document.getElementById('deleteFileName').textContent = name;
+  document.getElementById('deleteModal').classList.add('open');
+}
+function closeDeleteModal() {
+  fileToDelete = null;
+  document.getElementById('deleteModal').classList.remove('open');
+}
+
+async function confirmDelete() {
+  if (!fileToDelete) return;
+  try {
+    const res = await fetch(`/api/files/${encodeURIComponent(fileToDelete)}`, { method: 'DELETE' });
+    if (res.ok) {
+      closeDeleteModal();
+      loadFiles();
+    } else {
+      alert('Error al borrar el archivo');
+    }
+  } catch {
+    alert('No se pudo conectar con el servidor');
+  }
+}
+
+// ── Arranque ──────────────────────────────────────────────────────────────────
+checkAuth();
+</script>
+</body>
+</html>

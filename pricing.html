@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Precios - FileUpload</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f4f2ef; color: #111; line-height: 1.5; font-family: 'Figtree', Arial, sans-serif; }
+
+.navbar {
+  background: rgba(244,242,239,0.85);
+  backdrop-filter: blur(10px);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 40px;
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  border-bottom: 1px solid #e5e3df;
+}
+.logo { display: flex; align-items: center; }
+.logo img { height: 40px; width: auto; display: block; }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  color: #555; padding: 6px 12px; text-decoration: none;
+  font-size: 14px; border-radius: 6px; transition: background 0.15s, color 0.15s;
+}
+.nav-links a:hover { background: #ebe9e5; color: #111; }
+.nav-links a.active { color: #ff6a00; font-weight: 600; }
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.btn-login {
+  padding: 8px 16px; border-radius: 8px; border: 1px solid #d6d3cf;
+  background: transparent; color: #333; font-size: 14px; font-family: inherit;
+  font-weight: 500; cursor: pointer; transition: background 0.15s;
+}
+.btn-login:hover { background: #ebe9e5; }
+.btn-register {
+  padding: 8px 16px; border-radius: 8px; border: none;
+  background: #ff6a00; color: #fff; font-size: 14px; font-family: inherit;
+  font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(255,106,0,0.25);
+  transition: transform 0.15s;
+}
+.btn-register:hover { transform: translateY(-1px); }
+
+.page { max-width: 860px; margin: 0 auto; padding: 60px 24px 80px; }
+
+.page-header { text-align: center; margin-bottom: 40px; }
+.page-header h1 { font-size: 40px; font-weight: 700; letter-spacing: -0.8px; }
+.page-header h1 span { color: #ff6a00; }
+.page-header p { color: #888; font-size: 16px; margin-top: 10px; }
+
+.toggle-wrap {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin-bottom: 48px;
+}
+.toggle-label { font-size: 14px; font-weight: 500; color: #555; cursor: pointer; transition: color 0.15s; }
+.toggle-label.active { color: #111; }
+
+.toggle {
+  position: relative; width: 48px; height: 26px;
+  background: #ff6a00; border-radius: 99px; cursor: pointer;
+  transition: background 0.2s; border: none; outline: none;
+}
+.toggle::after {
+  content: ''; position: absolute;
+  width: 20px; height: 20px; border-radius: 50%; background: #fff;
+  top: 3px; left: 3px; transition: transform 0.2s;
+}
+.toggle.annual::after { transform: translateX(22px); }
+
+.badge-ahorro {
+  background: #fff0e6; color: #ff6a00;
+  font-size: 12px; font-weight: 700; padding: 3px 10px;
+  border-radius: 99px; border: 1px solid #ffd4b3;
+}
+
+.plans { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.plan {
+  background: #fff;
+  border: 1px solid #ebe9e5;
+  border-radius: 20px;
+  padding: 32px 28px;
+  display: flex; flex-direction: column;
+  transition: box-shadow 0.2s;
+}
+.plan:hover { box-shadow: 0 12px 32px rgba(0,0,0,0.07); }
+
+.plan.premium {
+  border: 2px solid #ff6a00;
+  position: relative;
+  overflow: hidden;
+}
+.plan.premium::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: #ff6a00;
+}
+
+.plan-badge {
+  display: inline-block;
+  background: #ff6a00; color: #fff;
+  font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+  padding: 4px 10px; border-radius: 99px;
+  margin-bottom: 16px; align-self: flex-start;
+}
+
+.plan-name { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+.plan-desc { font-size: 14px; color: #999; margin-bottom: 24px; }
+
+.plan-price { margin-bottom: 28px; }
+.plan-price .amount {
+  font-size: 48px; font-weight: 700; letter-spacing: -1.5px; line-height: 1;
+}
+.plan-price .currency { font-size: 24px; font-weight: 600; vertical-align: top; margin-top: 8px; display: inline-block; }
+.plan-price .period { font-size: 14px; color: #aaa; margin-top: 6px; }
+.plan-price .original { font-size: 13px; color: #bbb; text-decoration: line-through; margin-top: 2px; }
+
+.plan-features { list-style: none; flex: 1; margin-bottom: 28px; display: flex; flex-direction: column; gap: 12px; }
+.plan-features li { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; color: #444; }
+.plan-features li .icon { width: 18px; height: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; font-size: 10px; }
+.icon.check { background: #fff0e6; color: #ff6a00; }
+.icon.check-prem { background: #ff6a00; color: #fff; }
+.icon.cross { background: #f4f2ef; color: #bbb; }
+
+.plan-features li.disabled { color: #bbb; }
+
+.plan-btn {
+  width: 100%; padding: 13px;
+  border-radius: 10px; border: none;
+  font-size: 15px; font-family: inherit; font-weight: 600;
+  cursor: pointer; transition: transform 0.15s, box-shadow 0.15s;
+}
+.plan-btn.free {
+  background: #f4f2ef; color: #333; border: 1px solid #ddd;
+}
+.plan-btn.free:hover { background: #ebe9e5; }
+.plan-btn.prem {
+  background: #ff6a00; color: #fff;
+  box-shadow: 0 6px 18px rgba(255,106,0,0.3);
+}
+.plan-btn.prem:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(255,106,0,0.38); }
+
+.faq { margin-top: 64px; }
+.faq h2 { font-size: 22px; font-weight: 700; margin-bottom: 20px; text-align: center; }
+.faq-item {
+  background: #fff; border: 1px solid #ebe9e5; border-radius: 12px;
+  padding: 18px 20px; margin-bottom: 10px; cursor: pointer;
+  transition: box-shadow 0.15s;
+}
+.faq-item:hover { box-shadow: 0 4px 14px rgba(0,0,0,0.05); }
+.faq-q { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+.faq-q .arrow { font-size: 12px; color: #aaa; transition: transform 0.2s; }
+.faq-a { font-size: 14px; color: #777; margin-top: 10px; display: none; line-height: 1.6; }
+.faq-item.open .faq-a { display: block; }
+.faq-item.open .arrow { transform: rotate(180deg); }
+
+.footer { background: #111; color: #888; text-align: center; padding: 20px; font-size: 13px; }
+.footer span { color: #ff6a00; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo"><img src="logo2.png" alt="logo"></div>
+  <div class="nav-links">
+    <a href="index.html">Inicio</a>
+    <a href="#">Subir</a>
+    <a href="#">Mis archivos</a>
+    <a href="#" class="active">Precios</a>
+  </div>
+  <div class="nav-actions">
+    <button class="btn-login">Iniciar sesión</button>
+    <button class="btn-register">Registrarse</button>
+  </div>
+</div>
+
+<div class="page">
+  <div class="page-header">
+    <h1>Simple, <span>sin sorpresas</span></h1>
+    <p>Elige el plan que mejor se adapta a ti.</p>
+  </div>
+
+  <div class="toggle-wrap">
+    <span class="toggle-label active" id="label-mensual">Mensual</span>
+    <button class="toggle" id="toggleBtn" onclick="switchBilling()"></button>
+    <span class="toggle-label" id="label-anual">Anual</span>
+    <span class="badge-ahorro" id="badge-ahorro" style="display:none;">Ahorras 20€</span>
+  </div>
+
+  <div class="plans">
+    <!-- FREE -->
+    <div class="plan">
+      <div class="plan-name">Free</div>
+      <div class="plan-desc">Para empezar sin coste</div>
+      <div class="plan-price">
+        <div><span class="currency">€</span><span class="amount">0</span></div>
+        <div class="period">para siempre</div>
+      </div>
+      <ul class="plan-features">
+        <li><span class="icon check">✓</span> 2 GB de almacenamiento</li>
+        <li><span class="icon check">✓</span> Subida de hasta 100 MB por archivo</li>
+        <li><span class="icon check">✓</span> Links de descarga directa</li>
+        <li><span class="icon check">✓</span> Acceso desde cualquier dispositivo</li>
+        <li class="disabled"><span class="icon cross">✕</span> Sin cifrado avanzado</li>
+        <li class="disabled"><span class="icon cross">✕</span> Sin soporte prioritario</li>
+        <li class="disabled"><span class="icon cross">✕</span> Sin historial de versiones</li>
+        <li class="disabled"><span class="icon cross">✕</span> Sin carpetas colaborativas</li>
+      </ul>
+      <button class="plan-btn free">Empezar gratis</button>
+    </div>
+
+    <!-- PREMIUM -->
+    <div class="plan premium">
+      <span class="plan-badge">⚡ Más popular</span>
+      <div class="plan-name">Premium</div>
+      <div class="plan-desc">Para usuarios que lo necesitan todo</div>
+      <div class="plan-price">
+        <div><span class="currency">€</span><span class="amount" id="precio">10</span></div>
+        <div class="period" id="periodo">al mes</div>
+        <div class="original" id="original" style="display:none;"></div>
+      </div>
+      <ul class="plan-features">
+        <li><span class="icon check-prem">✓</span> <strong>500 GB</strong> de almacenamiento</li>
+        <li><span class="icon check-prem">✓</span> Subida de hasta <strong>5 GB</strong> por archivo</li>
+        <li><span class="icon check-prem">✓</span> Links de descarga directa</li>
+        <li><span class="icon check-prem">✓</span> Acceso desde cualquier dispositivo</li>
+        <li><span class="icon check-prem">✓</span> Cifrado AES-256 de extremo a extremo</li>
+        <li><span class="icon check-prem">✓</span> Soporte prioritario 24/7</li>
+        <li><span class="icon check-prem">✓</span> Historial de versiones (30 días)</li>
+        <li><span class="icon check-prem">✓</span> Carpetas colaborativas</li>
+      </ul>
+      <button class="plan-btn prem">Empezar Premium</button>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <h2>Preguntas frecuentes</h2>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">¿Puedo cambiar de plan en cualquier momento? <span class="arrow">▼</span></div>
+      <div class="faq-a">Sí, puedes hacer upgrade o downgrade cuando quieras. Los cambios se aplican al inicio del siguiente ciclo de facturación.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">¿Qué pasa si supero el límite de almacenamiento? <span class="arrow">▼</span></div>
+      <div class="faq-a">No se borrarán tus archivos, pero no podrás subir nuevos hasta que liberes espacio o hagas upgrade a Premium.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">¿El plan anual se puede cancelar? <span class="arrow">▼</span></div>
+      <div class="faq-a">Sí. Si cancelas en los primeros 14 días te devolvemos el importe completo. Pasado ese plazo, el acceso Premium se mantiene hasta el fin del período contratado.</div>
+    </div>
+    <div class="faq-item" onclick="toggleFaq(this)">
+      <div class="faq-q">¿Qué métodos de pago aceptáis? <span class="arrow">▼</span></div>
+      <div class="faq-a">Aceptamos tarjeta de crédito/débito (Visa, Mastercard, Amex) y PayPal. Próximamente también Bizum.</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  © <span id="year"></span> <span>FileUpload</span> · Todos los derechos reservados
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+let isAnnual = false;
+
+function switchBilling() {
+  isAnnual = !isAnnual;
+  const btn = document.getElementById('toggleBtn');
+  const labelM = document.getElementById('label-mensual');
+  const labelA = document.getElementById('label-anual');
+  const precio = document.getElementById('precio');
+  const periodo = document.getElementById('periodo');
+  const original = document.getElementById('original');
+  const badge = document.getElementById('badge-ahorro');
+
+  if (isAnnual) {
+    btn.classList.add('annual');
+    labelM.classList.remove('active');
+    labelA.classList.add('active');
+    precio.textContent = '100';
+    periodo.textContent = 'al año · equivale a 8,33€/mes';
+    original.style.display = 'block';
+    original.textContent = 'Precio mensual: 120€/año';
+    badge.style.display = 'inline-block';
+  } else {
+    btn.classList.remove('annual');
+    labelM.classList.add('active');
+    labelA.classList.remove('active');
+    precio.textContent = '10';
+    periodo.textContent = 'al mes';
+    original.style.display = 'none';
+    badge.style.display = 'none';
+  }
+}
+
+function toggleFaq(el) {
+  el.classList.toggle('open');
+}
+</script>
+</body>
+</html>

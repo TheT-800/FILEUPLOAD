@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Descargar archivo - FileUpload</title>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: #f4f2ef; color: #111; font-family: 'Figtree', Arial, sans-serif; min-height: 100vh; }
+
+.navbar {
+  background: rgba(244,242,239,0.85); backdrop-filter: blur(10px);
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 14px 40px; border-bottom: 1px solid #e5e3df;
+  position: sticky; top: 0; z-index: 10;
+}
+.logo { display: flex; align-items: center; }
+.logo img { height: 40px; width: auto; }
+.nav-links { display: flex; gap: 4px; }
+.nav-links a {
+  color: #555; padding: 6px 12px; text-decoration: none;
+  font-size: 14px; border-radius: 6px; transition: background 0.15s;
+}
+.nav-links a:hover { background: #ebe9e5; color: #111; }
+
+.container { max-width: 580px; margin: 80px auto; padding: 0 20px; }
+
+.card {
+  background: #fff; border-radius: 20px; border: 1px solid #ebe9e5;
+  padding: 40px 36px; box-shadow: 0 16px 48px rgba(0,0,0,0.06);
+}
+
+/* Estado cargando */
+.state-loading { text-align: center; padding: 20px 0; }
+.spinner {
+  width: 36px; height: 36px; border: 3px solid #f0ede9;
+  border-top-color: #ff6a00; border-radius: 50%;
+  animation: spin 0.8s linear infinite; margin: 0 auto 16px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Estado error / caducado */
+.state-error { text-align: center; padding: 10px 0; }
+.error-icon { font-size: 48px; margin-bottom: 16px; }
+.state-error h2 { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+.state-error p { font-size: 14px; color: #888; margin-bottom: 24px; }
+.btn-home {
+  display: inline-block; padding: 12px 24px; border-radius: 9px;
+  background: #ff6a00; color: #fff; text-decoration: none;
+  font-size: 14px; font-weight: 600;
+  box-shadow: 0 4px 12px rgba(255,106,0,0.28); transition: transform 0.15s;
+}
+.btn-home:hover { transform: translateY(-1px); }
+
+/* Estado válido */
+.file-icon {
+  width: 64px; height: 64px; border-radius: 14px;
+  background: #fff0e6; display: flex; align-items: center;
+  justify-content: center; margin: 0 auto 20px; font-size: 28px;
+}
+.file-name {
+  font-size: 22px; font-weight: 700; letter-spacing: -0.4px;
+  text-align: center; word-break: break-all; margin-bottom: 6px;
+}
+.meta { text-align: center; color: #aaa; font-size: 14px; margin-bottom: 20px; }
+
+.info-row { display: flex; gap: 12px; margin-bottom: 20px; }
+.info-chip {
+  background: #f4f2ef; border-radius: 8px; padding: 8px 14px;
+  font-size: 13px; color: #666; flex: 1; text-align: center;
+}
+.info-chip strong { display: block; color: #111; font-size: 14px; margin-bottom: 1px; }
+
+/* Chip de expiración */
+.expiry-chip {
+  display: flex; align-items: center; gap: 8px;
+  background: #fff7ed; border: 1px solid #fed7aa; border-radius: 10px;
+  padding: 10px 16px; margin-bottom: 20px; font-size: 13px; color: #c2410c;
+}
+.expiry-chip.urgent { background: #fff1f2; border-color: #fecdd3; color: #be123c; }
+
+.virus-wrap {
+  background: #faf9f7; border: 1px solid #ebe9e5; border-radius: 12px;
+  padding: 14px 18px; margin-bottom: 28px;
+  display: flex; align-items: center; gap: 12px;
+}
+.virus-dot {
+  width: 10px; height: 10px; border-radius: 50%;
+  background: #ddd; flex-shrink: 0; transition: background 0.4s;
+}
+.virus-dot.scanning { background: #f59e0b; animation: pulse 1s infinite; }
+.virus-dot.ok       { background: #22c55e; }
+.virus-dot.error    { background: #ef4444; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.virus-text { font-size: 13px; color: #666; flex: 1; }
+.virus-text strong { color: #111; display: block; font-size: 14px; margin-bottom: 1px; }
+
+.divider { height: 1px; background: #f0ede9; margin-bottom: 24px; }
+
+.buttons { display: flex; gap: 16px; }
+.btn {
+  flex: 1; padding: 15px; border-radius: 10px; border: none;
+  font-weight: bold; font-size: 15px; font-family: inherit;
+  cursor: pointer; transition: all 0.15s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-2px); }
+.btn:active:not(:disabled) { transform: translateY(1px); }
+.btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-premium {
+  background: linear-gradient(to bottom, #ffb347, #ff6a00);
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.4), 0 4px 10px rgba(255,106,0,0.4);
+}
+.btn-normal {
+  background: linear-gradient(to bottom, #666, #000);
+  color: #fff;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,0.2), 0 4px 10px rgba(0,0,0,0.4);
+}
+
+.countdown-bar-wrap { display: none; margin-top: 16px; }
+.countdown-label { display: flex; justify-content: space-between; font-size: 13px; color: #888; margin-bottom: 8px; }
+.bar-bg { background: #f0ede9; border-radius: 99px; height: 6px; overflow: hidden; }
+.bar-fill { height: 100%; background: #111; border-radius: 99px; width: 0%; transition: width 30s linear; }
+
+.premium-note { text-align: center; margin-top: 16px; font-size: 13px; color: #bbb; }
+.premium-note a { color: #ff6a00; text-decoration: none; font-weight: 600; }
+.premium-note a:hover { text-decoration: underline; }
+
+.footer { background: #111; color: #888; text-align: center; padding: 20px; font-size: 13px; margin-top: 60px; }
+.footer span { color: #ff6a00; }
+</style>
+</head>
+<body>
+
+<div class="navbar">
+  <div class="logo"><img src="logo2.png" alt="logo"></div>
+  <div class="nav-links">
+    <a href="index.html">Inicio</a>
+    <a href="files.html">Mis archivos</a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="card" id="card">
+
+    <!-- Estado: cargando -->
+    <div id="stateLoading" class="state-loading">
+      <div class="spinner"></div>
+      <p style="color:#aaa; font-size:14px">Verificando enlace...</p>
+    </div>
+
+    <!-- Estado: error / caducado -->
+    <div id="stateError" class="state-error" style="display:none">
+      <div class="error-icon" id="errorIcon">❌</div>
+      <h2 id="errorTitle">Link no válido</h2>
+      <p id="errorDesc">Este enlace no existe o ha sido eliminado.</p>
+      <a href="index.html" class="btn-home">Ir al inicio</a>
+    </div>
+
+    <!-- Estado: válido -->
+    <div id="stateValid" style="display:none">
+      <div class="file-icon" id="fileIcon">📦</div>
+      <div class="file-name" id="fileName">—</div>
+      <div class="meta" id="fileMeta">—</div>
+
+      <div class="info-row">
+        <div class="info-chip"><strong id="chipSize">—</strong>Tamaño</div>
+        <div class="info-chip"><strong id="chipDate">—</strong>Subido</div>
+        <div class="info-chip"><strong id="chipExpiry">—</strong>Expira en</div>
+      </div>
+
+      <div class="expiry-chip" id="expiryChip">
+        ⏳ <span id="expiryText">Calculando...</span>
+      </div>
+
+      <div class="virus-wrap">
+        <div class="virus-dot scanning" id="virusDot"></div>
+        <div class="virus-text">
+          <strong id="virusTitle">Escaneando archivo...</strong>
+          <span id="virusSub">Comprobando con motores de análisis</span>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="buttons">
+        <button class="btn btn-normal" id="normalBtn" onclick="startNormal()" disabled>
+          ⏳ Esperando escaneo...
+        </button>
+        <button class="btn btn-premium" id="premiumBtn" onclick="startPremium()" disabled>
+          Descarga Premium ⚡
+        </button>
+      </div>
+
+      <div class="countdown-bar-wrap" id="barWrap">
+        <div class="countdown-label">
+          <span id="countdownLabel">Generando enlace...</span>
+          <span id="countdownSecs">30s</span>
+        </div>
+        <div class="bar-bg"><div class="bar-fill" id="barFill"></div></div>
+      </div>
+
+      <div class="premium-note">
+        ¿Quieres descargas instantáneas siempre? <a href="pricing.html">Hazte Premium</a>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="footer">
+  © <span id="year"></span> <span>FileUpload</span> · Todos los derechos reservados
+</div>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const icons = { zip:'📦', rar:'📦', pdf:'📄', doc:'📝', docx:'📝', mp4:'🎬', mp3:'🎵', jpg:'🖼️', png:'🖼️', xls:'📊', xlsx:'📊' };
+
+const params = new URLSearchParams(window.location.search);
+const token  = params.get('token');
+let   fileToken = token; // guardamos para usarlo en descarga
+
+// ── Carga info del archivo por token ─────────────────────────────────────────
+async function loadFileInfo() {
+  if (!token) {
+    showError('❌', 'Link no válido', 'Este enlace no contiene información válida.');
+    return;
+  }
+
+  try {
+    const res  = await fetch(`/api/token/${token}`);
+    const data = await res.json();
+
+    if (res.status === 404) {
+      showError('❌', 'Link no encontrado', 'Este enlace no existe o ha sido eliminado.');
+      return;
+    }
+
+    if (res.status === 410 || data.expired) {
+      showError('⏰', 'Link caducado', `Este enlace expiró el ${data.expiredAt || ''}. Los links de descarga tienen una validez de 7 días.`);
+      return;
+    }
+
+    showValid(data);
+    runVirusScan();
+
+  } catch (e) {
+    showError('⚠️', 'Error de conexión', 'No se pudo conectar con el servidor. Inténtalo de nuevo.');
+  }
+}
+
+function showError(icon, title, desc) {
+  document.getElementById('stateLoading').style.display = 'none';
+  document.getElementById('stateError').style.display   = 'block';
+  document.getElementById('errorIcon').textContent  = icon;
+  document.getElementById('errorTitle').textContent = title;
+  document.getElementById('errorDesc').textContent  = desc;
+}
+
+function showValid(data) {
+  document.getElementById('stateLoading').style.display = 'none';
+  document.getElementById('stateValid').style.display   = 'block';
+
+  const ext = data.fileName.split('.').pop().toLowerCase();
+  document.getElementById('fileIcon').textContent   = icons[ext] || '📁';
+  document.getElementById('fileName').textContent   = data.fileName;
+  document.getElementById('fileMeta').textContent   = ext.toUpperCase() + ' · ' + data.fileSize;
+  document.getElementById('chipSize').textContent   = data.fileSize;
+  document.getElementById('chipDate').textContent   = data.fileDate || '—';
+  document.getElementById('chipExpiry').textContent = data.expiresIn;
+  if (data.eternal) {
+    document.getElementById('expiryChip').style.background = '#f0fdf4';
+    document.getElementById('expiryChip').style.borderColor = '#bbf7d0';
+    document.getElementById('expiryChip').style.color = '#15803d';
+    document.getElementById('expiryText').textContent = 'Link sin caducidad · permanente';
+    document.getElementById('chipExpiry').textContent = '♾ Eterno';
+  } else {
+    document.getElementById('expiryText').textContent = `Caduca el ${data.expiresAt} · Quedan ${data.expiresIn}`;
+  }
+  document.title = 'Descargar ' + data.fileName + ' - FileUpload';
+}
+
+// ── Escaneo ───────────────────────────────────────────────────────────────────
+function runVirusScan() {
+  setTimeout(async () => {
+    try {
+      const res  = await fetch(`/api/scan?token=${token}`);
+      const data = await res.json();
+      const dot  = document.getElementById('virusDot');
+      const title = document.getElementById('virusTitle');
+      const sub   = document.getElementById('virusSub');
+
+      if (data.safe) {
+        dot.className = 'virus-dot ok';
+        title.textContent = '✔ Archivo seguro';
+        sub.textContent   = `0 amenazas detectadas en ${data.engines} motores · VirusTotal`;
+      } else {
+        dot.className = 'virus-dot error';
+        title.textContent = '⚠ Amenaza detectada';
+        sub.textContent   = 'Este archivo puede ser peligroso. Descarga bajo tu responsabilidad.';
+      }
+
+      document.getElementById('normalBtn').disabled = false;
+      document.getElementById('normalBtn').textContent = '⬇ Descarga Normal (espera 30s)';
+      document.getElementById('premiumBtn').disabled = false;
+
+    } catch {
+      document.getElementById('virusTitle').textContent = '⚠ No se pudo escanear';
+      document.getElementById('virusSub').textContent   = 'Continúa bajo tu responsabilidad';
+      document.getElementById('normalBtn').disabled  = false;
+      document.getElementById('normalBtn').textContent = '⬇ Descarga Normal (espera 30s)';
+      document.getElementById('premiumBtn').disabled = false;
+    }
+  }, 2800);
+}
+
+// ── Botones de descarga ───────────────────────────────────────────────────────
+let countingDown = false;
+
+function startNormal() {
+  if (countingDown) return;
+  countingDown = true;
+
+  const btn    = document.getElementById('normalBtn');
+  const barWrap = document.getElementById('barWrap');
+  const barFill = document.getElementById('barFill');
+  const label   = document.getElementById('countdownLabel');
+  const secs    = document.getElementById('countdownSecs');
+
+  btn.disabled = true;
+  barWrap.style.display = 'block';
+  setTimeout(() => { barFill.style.width = '100%'; }, 50);
+
+  let left = 30;
+  const interval = setInterval(() => {
+    left--;
+    secs.textContent = left + 's';
+    if (left <= 0) {
+      clearInterval(interval);
+      label.textContent = '¡Listo! Descarga iniciada ✔';
+      secs.textContent  = '';
+      btn.disabled      = false;
+      btn.textContent   = '⬇ Descargar ahora';
+      countingDown      = false;
+      btn.onclick = () => { window.location.href = `/api/download/${fileToken}`; };
+    }
+  }, 1000);
+}
+
+async function startPremium() {
+  const btn = document.getElementById('premiumBtn');
+  btn.disabled = true;
+  btn.textContent = 'Verificando...';
+
+  try {
+    // Primero comprueba si el usuario tiene plan premium
+    const res  = await fetch(`/api/download-premium/${fileToken}`);
+
+    if (res.status === 401) {
+      btn.disabled = false;
+      btn.textContent = 'Descarga Premium ⚡';
+      // No logueado — muestra mensaje
+      showPremiumError('Inicia sesión para usar la descarga Premium');
+      return;
+    }
+    if (res.status === 403) {
+      btn.disabled = false;
+      btn.textContent = 'Descarga Premium ⚡';
+      showPremiumError('Necesitas el plan Premium · <a href="pricing.html" style="color:#ff6a00;font-weight:600">Ver planes →</a>');
+      return;
+    }
+    // Es premium y el archivo está listo — lo redirigimos
+    window.location.href = `/api/download-premium/${fileToken}`;
+  } catch {
+    btn.disabled = false;
+    btn.textContent = 'Descarga Premium ⚡';
+  }
+}
+
+function showPremiumError(msg) {
+  let el = document.getElementById('premiumError');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'premiumError';
+    el.style.cssText = 'margin-top:12px; background:#fff0ee; border:1px solid #ffd4cc; border-radius:9px; padding:10px 14px; font-size:13px; color:#c0392b; text-align:center;';
+    document.getElementById('barWrap').parentNode.insertBefore(el, document.getElementById('barWrap').nextSibling);
+  }
+  el.innerHTML = msg;
+}
+
+// ── Arranque ──────────────────────────────────────────────────────────────────
+loadFileInfo();
+</script>
+</body>
+</html>
